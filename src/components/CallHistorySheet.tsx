@@ -69,19 +69,20 @@ export function CallHistorySheet({
                   {group.items.map((rec) => {
                     const isOutgoing = rec.caller_id === currentUserId;
                     const time = formatTimeShort(rec.started_at);
+                    const typeTag = rec.call_type === 'video' ? 'Video' : 'Audio';
 
                     let summaryText = '';
                     let isAlert = false;
 
                     if (rec.status === 'completed') {
-                      summaryText = `${time} — ${isOutgoing ? 'Outgoing' : 'Incoming'} — ${formatVerboseDuration(
+                      summaryText = `${time} — ${isOutgoing ? 'Outgoing' : 'Incoming'} ${typeTag} — ${formatVerboseDuration(
                         rec.duration_seconds
                       )}`;
                     } else if (rec.status === 'missed') {
-                      summaryText = `${time} — Missed call`;
+                      summaryText = `${time} — Missed ${typeTag.toLowerCase()} call`;
                       isAlert = true;
                     } else if (rec.status === 'declined') {
-                      summaryText = `${time} — Declined`;
+                      summaryText = `${time} — Declined ${typeTag.toLowerCase()}`;
                       isAlert = true;
                     } else if (rec.status === 'cancelled') {
                       summaryText = `${time} — Cancelled`;

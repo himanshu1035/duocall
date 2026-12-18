@@ -23,6 +23,8 @@ export interface CallPresenceRecord {
   last_active_at: string;
 }
 
+export type CallType = 'audio' | 'video';
+
 export type CallStatus =
   | 'ringing'
   | 'connected'
@@ -35,6 +37,8 @@ export interface CallHistoryRecord {
   id: string;
   caller_id: string;
   receiver_id: string;
+  call_type: CallType;
+  current_mode: CallType;
   status: CallStatus;
   started_at: string;
   connected_at: string | null;
@@ -60,3 +64,14 @@ export type ActiveCallPhase =
   | 'incoming_ringing'
   | 'connecting'
   | 'connected';
+
+export type ConnectionQuality = 'Good' | 'Fair' | 'Poor' | 'Reconnecting';
+
+export type CameraFacingMode = 'user' | 'environment';
+
+export type VideoUpgradeState = 'idle' | 'outgoing_request' | 'incoming_request';
+
+export interface AudioOutputDevice {
+  deviceId: string;
+  label: string;
+}

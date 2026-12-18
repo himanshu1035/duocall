@@ -3,14 +3,18 @@ import type {
   CallHistoryRecord,
   CallSignalRecord,
   CallStatus,
+  CallType,
   SignalType,
 } from '../types/calling';
+
+const CALL_HISTORY_SELECT =
+  'id, caller_id, receiver_id, call_type, current_mode, status, started_at, connected_at, ended_at, duration_seconds';
 
 export async function fetchCallHistory(limit = 50): Promise<CallHistoryRecord[]> {
   const client = getSupabaseClient();
   const { data, error } = await client
     .from('call_history')
-    .select('id, caller_id, receiver_id, status, started_at, connected_at, ended_at, duration_seconds')
+    .select(CALL_HISTORY_SELECT)
     .order('started_at', { ascending: false })
     .limit(limit);
 
@@ -36,11 +40,11 @@ export async function cleanupStaleRingingCalls(): Promise<void> {
 
 export async function createRingingCall(
   callerId: string,
-  receiverId: string
+  receiverId: string,
+  callType: CallType = 'audio'
 ): Promise<CallHistoryRecord> {
   const client = getSupabaseClient();
 
-  // Clear any orphaned ringing call older than 35s
   await cleanupStaleRingingCalls();
 
   const { data, error } = await client
@@ -48,10 +52,12 @@ export async function createRingingCall(
     .insert({
       caller_id: callerId,
       receiver_id: receiverId,
+      call_type: callType,
+      current_mode: callType,
       status: 'ringing',
       started_at: new Date().toISOString(),
     })
-    .select('id, caller_id, receiver_id, status, started_at, connected_at, ended_at, duration_seconds')
+    .select(CALL_HISTORY_SELECT)
     .single();
 
   if (error) {
@@ -67,7 +73,9 @@ export async function createRingingCall(
 export async function updateCallRecord(
   callId: string,
   updates: {
-    status: CallStatus;
+    status?: CallStatus;
+    call_type?: CallType;
+    current_mode?: CallType;
     connected_at?: string | null;
     ended_at?: string | null;
     duration_seconds?: number;

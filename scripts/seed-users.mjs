@@ -13,13 +13,13 @@ if (!supabaseUrl || !serviceRoleKey) {
 const users = [
   {
     role: 'user_1',
-    displayName: 'Me',
+    displayName: 'Mr Oreo',
     email: 'user_1@duocall.internal',
     pin: process.env.USER_1_PIN || '1234',
   },
   {
     role: 'user_2',
-    displayName: 'My Girlfriend',
+    displayName: 'Miss Pogo',
     email: 'user_2@duocall.internal',
     pin: process.env.USER_2_PIN || '2580',
   },

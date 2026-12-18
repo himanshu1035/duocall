@@ -1,4 +1,4 @@
-import { Bell, History, LogOut, Phone } from 'lucide-react';
+import { History, LogOut, Phone, Video } from 'lucide-react';
 import type { CallUser } from '../types/calling';
 
 interface HomeScreenProps {
@@ -7,9 +7,8 @@ interface HomeScreenProps {
   partnerOnline: boolean;
   partnerInCall: boolean;
   notice: string | null;
-  showEnableNotifications: boolean;
-  onEnableNotifications: () => void;
-  onStartCall: () => void;
+  onStartAudioCall: () => void;
+  onStartVideoCall: () => void;
   onOpenHistory: () => void;
   onLogout: () => void;
 }
@@ -20,9 +19,8 @@ export function HomeScreen({
   partnerOnline,
   partnerInCall,
   notice,
-  showEnableNotifications,
-  onEnableNotifications,
-  onStartCall,
+  onStartAudioCall,
+  onStartVideoCall,
   onOpenHistory,
   onLogout,
 }: HomeScreenProps) {
@@ -44,17 +42,6 @@ export function HomeScreen({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {showEnableNotifications && (
-            <button
-              type="button"
-              onClick={onEnableNotifications}
-              aria-label="Enable call notifications"
-              title="Enable call notifications"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-600 shadow-xs ring-1 ring-zinc-200/80 transition hover:bg-zinc-100 active:scale-95"
-            >
-              <Bell className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          )}
           <button
             type="button"
             onClick={onOpenHistory}
@@ -76,7 +63,7 @@ export function HomeScreen({
         </div>
       </header>
 
-      {/* Center: Partner Availability + One Large CALL Button */}
+      {/* Center: Partner Availability + Audio & Video Call Buttons */}
       <main className="flex flex-1 flex-col items-center justify-center">
         <div className="mb-10 flex flex-col items-center">
           <p className="text-lg font-semibold tracking-tight text-zinc-900">
@@ -98,15 +85,39 @@ export function HomeScreen({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onStartCall}
-          disabled={partnerInCall}
-          aria-label={`Call ${partnerUser.display_name}`}
-          className="group relative flex h-32 w-32 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/25 transition duration-200 hover:bg-emerald-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:shadow-none"
-        >
-          <Phone className="h-11 w-11 transition-transform duration-200 group-hover:scale-105" strokeWidth={2} />
-        </button>
+        <div className="flex items-center gap-8">
+          <div className="flex flex-col items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onStartAudioCall}
+              disabled={partnerInCall}
+              aria-label={`Audio call ${partnerUser.display_name}`}
+              className="group flex h-24 w-24 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/25 transition duration-200 hover:bg-emerald-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:shadow-none"
+            >
+              <Phone
+                className="h-9 w-9 transition-transform duration-200 group-hover:scale-105"
+                strokeWidth={2}
+              />
+            </button>
+            <span className="text-xs font-medium text-zinc-600">Audio Call</span>
+          </div>
+
+          <div className="flex flex-col items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onStartVideoCall}
+              disabled={partnerInCall}
+              aria-label={`Video call ${partnerUser.display_name}`}
+              className="group flex h-24 w-24 items-center justify-center rounded-full bg-zinc-900 text-white shadow-xl shadow-zinc-900/20 transition duration-200 hover:bg-zinc-800 active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:shadow-none"
+            >
+              <Video
+                className="h-9 w-9 transition-transform duration-200 group-hover:scale-105"
+                strokeWidth={2}
+              />
+            </button>
+            <span className="text-xs font-medium text-zinc-600">Video Call</span>
+          </div>
+        </div>
 
         <div className="mt-8 h-6 text-center">
           {notice && (
@@ -117,7 +128,6 @@ export function HomeScreen({
         </div>
       </main>
 
-      {/* Subtle footer spacer */}
       <div className="h-4" />
     </div>
   );

@@ -69,10 +69,10 @@ BEGIN
   -- Increment failed attempts across credentials on invalid PIN to deter brute-force
   UPDATE public.call_credentials
   SET
-    failed_attempts = failed_attempts + 1,
+    failed_attempts = call_credentials.failed_attempts + 1,
     locked_until = CASE
-      WHEN failed_attempts + 1 >= 10 THEN v_now + interval '5 minutes'
-      ELSE locked_until
+      WHEN call_credentials.failed_attempts + 1 >= 10 THEN v_now + interval '5 minutes'
+      ELSE call_credentials.locked_until
     END;
 
   RETURN QUERY SELECT false, NULL::uuid, NULL::text, NULL::text, NULL::timestamptz;

@@ -6,7 +6,6 @@ import {
   subscribePresence,
   type PresenceSubscription,
 } from '../services/presenceService';
-import { isPushSupported, subscribeToWebPush } from '../services/pushService';
 import type { CallHistoryRecord, CallUser } from '../types/calling';
 import { ActiveCallScreen } from './ActiveCallScreen';
 import { CallHistorySheet } from './CallHistorySheet';
@@ -28,12 +27,6 @@ export function AuthenticatedSpace({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyRecords, setHistoryRecords] = useState<CallHistoryRecord[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [showEnableNotifications, setShowEnableNotifications] = useState(
-    () =>
-      Boolean(import.meta.env.VITE_VAPID_PUBLIC_KEY) &&
-      isPushSupported() &&
-      Notification.permission === 'default'
-  );
 
   const presenceRef = useRef<PresenceSubscription | null>(null);
 
@@ -74,15 +67,6 @@ export function AuthenticatedSpace({
     };
   }, [currentUser.id, partnerUser.id]);
 
-  useEffect(() => {
-    const vapidConfigured = Boolean(import.meta.env.VITE_VAPID_PUBLIC_KEY);
-    if (!vapidConfigured || !isPushSupported()) return;
-
-    if (Notification.permission === 'granted') {
-      void subscribeToWebPush(currentUser.id);
-    }
-  }, [currentUser.id]);
-
   const handleSetInCall = useCallback(async (inCall: boolean) => {
     if (presenceRef.current) {
       await presenceRef.current.setInCall(inCall);
@@ -91,8 +75,18 @@ export function AuthenticatedSpace({
 
   const {
     phase,
+    currentMode,
     isMuted,
+    isCameraOff,
+    remoteCameraOff,
+    facingMode,
     durationSeconds,
+    connectionQuality,
+    videoUpgradeState,
+    audioOutputs,
+    selectedAudioOutputId,
+    localStream,
+    remoteStream,
     notice,
     remoteAudioRef,
     startCall,
@@ -100,6 +94,13 @@ export function AuthenticatedSpace({
     declineCall,
     hangUp,
     toggleMute,
+    toggleCamera,
+    switchCamera,
+    selectAudioOutput,
+    requestVideoUpgrade,
+    acceptVideoUpgrade,
+    declineVideoUpgrade,
+    downgradeToAudio,
   } = useWebRTCCall({
     currentUser,
     partnerUser,
@@ -115,13 +116,6 @@ export function AuthenticatedSpace({
     void loadHistory();
   };
 
-  const handleEnableNotifications = async () => {
-    const ok = await subscribeToWebPush(currentUser.id);
-    if (ok || Notification.permission !== 'default') {
-      setShowEnableNotifications(false);
-    }
-  };
-
   return (
     <>
       <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
@@ -132,9 +126,8 @@ export function AuthenticatedSpace({
         partnerOnline={partnerOnline}
         partnerInCall={partnerInCall}
         notice={notice}
-        showEnableNotifications={showEnableNotifications}
-        onEnableNotifications={() => void handleEnableNotifications()}
-        onStartCall={() => void startCall()}
+        onStartAudioCall={() => void startCall('audio')}
+        onStartVideoCall={() => void startCall('video')}
         onOpenHistory={handleOpenHistory}
         onLogout={() => void onLogout()}
       />
@@ -150,13 +143,30 @@ export function AuthenticatedSpace({
       {phase !== 'idle' && (
         <ActiveCallScreen
           phase={phase}
+          currentMode={currentMode}
           partner={partnerUser}
           isMuted={isMuted}
+          isCameraOff={isCameraOff}
+          remoteCameraOff={remoteCameraOff}
+          facingMode={facingMode}
           durationSeconds={durationSeconds}
+          connectionQuality={connectionQuality}
+          videoUpgradeState={videoUpgradeState}
+          audioOutputs={audioOutputs}
+          selectedAudioOutputId={selectedAudioOutputId}
+          localStream={localStream}
+          remoteStream={remoteStream}
           onAccept={() => void acceptCall()}
           onDecline={() => void declineCall()}
           onHangUp={() => void hangUp()}
           onToggleMute={toggleMute}
+          onToggleCamera={toggleCamera}
+          onSwitchCamera={() => void switchCamera()}
+          onSelectAudioOutput={(id) => void selectAudioOutput(id)}
+          onRequestVideoUpgrade={() => void requestVideoUpgrade()}
+          onAcceptVideoUpgrade={() => void acceptVideoUpgrade()}
+          onDeclineVideoUpgrade={declineVideoUpgrade}
+          onDowngradeToAudio={() => void downgradeToAudio()}
         />
       )}
     </>

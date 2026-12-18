@@ -279,13 +279,13 @@ CREATE POLICY "call_signals_insert_sender"
   FOR INSERT
   TO authenticated
   WITH CHECK (
-    auth.uid() = sender_id
+    auth.uid() = call_signals.sender_id
     AND EXISTS (
       SELECT 1 FROM public.call_history ch
-      WHERE ch.id = call_id
+      WHERE ch.id = call_signals.call_id
         AND (
-          (ch.caller_id = sender_id AND ch.receiver_id = receiver_id)
-          OR (ch.receiver_id = sender_id AND ch.caller_id = receiver_id)
+          (ch.caller_id = call_signals.sender_id AND ch.receiver_id = call_signals.receiver_id)
+          OR (ch.receiver_id = call_signals.sender_id AND ch.caller_id = call_signals.receiver_id)
         )
     )
   );
